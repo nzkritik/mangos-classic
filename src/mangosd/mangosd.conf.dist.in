@@ -576,6 +576,11 @@ LogColors = ""
 #        If you want to start with one silver, use for example 100 (100 copper = 1 silver)
 #        Default: 0
 #
+#    StartPlayerActionBars
+#        Extra action bars shown for new characters, as the bit mask the client's
+#        interface options save: 1, 2, 4, 8 = one bar each, 15 = all four
+#        Default: 0 (none)
+#
 #    MaxHonorPoints
 #        Max honor points that player can have.
 #        Default: 75000
@@ -625,6 +630,12 @@ LogColors = ""
 #
 #    AlwaysMaxSkillForLevel
 #        Players will automatically gain max level dependent (weapon/defense) skill when logging in, leveling up etc.
+#        Default: 0 (false)
+#                 1 (true)
+#
+#    LearnSpellsOnLevelUp
+#        On level-up, learn every class ability and rank the class trainers teach up to
+#        the new level, plus class-quest spells - no trainer visit. Talents and professions stay manual.
 #        Default: 0 (false)
 #                 1 (true)
 #
@@ -826,6 +837,7 @@ SkipCinematics = 0
 MaxPlayerLevel = 60
 StartPlayerLevel = 1
 StartPlayerMoney = 0
+StartPlayerActionBars = 0
 MaxHonorPoints = 75000
 StartHonorPoints = 0
 MinHonorKills = 15
@@ -837,6 +849,7 @@ TaxiFlightChatFix = 0
 LongFlightPathsPersistence = 0
 AllFlightPaths = 0
 AlwaysMaxSkillForLevel = 0
+LearnSpellsOnLevelUp = 0
 ActivateWeather = 1
 CastUnstuck = 1
 MaxSpellCastsInChain = 20

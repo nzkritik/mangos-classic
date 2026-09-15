@@ -825,6 +825,9 @@ bool Player::Create(uint32 guidlow, const std::string& name, uint8 race, uint8 c
         SetUInt32Value(UNIT_FIELD_LEVEL, sWorld.getConfig(CONFIG_UINT32_START_PLAYER_LEVEL));
 
     SetUInt32Value(PLAYER_FIELD_COINAGE, sWorld.getConfig(CONFIG_UINT32_START_PLAYER_MONEY));
+    // Extra action bars shown from the first login: the same bit mask the client
+    // saves through CMSG_SET_ACTIONBAR_TOGGLES, one bit per bar, 15 = all four.
+    SetByteValue(PLAYER_FIELD_BYTES, 2, uint8(sWorld.getConfig(CONFIG_UINT32_START_PLAYER_ACTION_BARS)));
 
     // Played time
     m_Last_tick = time(nullptr);
@@ -2749,6 +2752,12 @@ void Player::GiveLevel(uint32 level)
     SetCreateMana(classInfo.basemana);
 
     InitTalentForLevel();
+
+    // LearnSpellsOnLevelUp: everything the class trainers teach up to this level,
+    // plus class-quest spells - the same routine the playerbot factory uses.
+    // After SetLevel so the level checks see the new level; talents stay manual.
+    if (sWorld.getConfig(CONFIG_BOOL_LEARN_SPELLS_ON_LEVELUP))
+        learnClassLevelSpells();
 
     UpdateAllStats();
 
