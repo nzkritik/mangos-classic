@@ -454,6 +454,9 @@ void World::LoadConfigSettings(bool reload)
     setConfigPos(CONFIG_FLOAT_RATE_MINING_NEXT,   "Rate.Mining.Next", 1.0f);
     setConfigPos(CONFIG_FLOAT_RATE_INSTANCE_RESET_TIME, "Rate.InstanceResetTime", 1.0f);
     setConfigPos(CONFIG_FLOAT_RATE_TALENT, "Rate.Talent", 1.0f);
+    setConfigPos(CONFIG_FLOAT_RATE_CLASS_SPELL_DAMAGE, "Rate.ClassSpell.Damage", 1.0f);
+    setConfigPos(CONFIG_FLOAT_RATE_CLASS_SPELL_HEALING, "Rate.ClassSpell.Healing", 1.0f);
+    setConfigPos(CONFIG_FLOAT_RATE_CLASS_SPELL_BUFFS, "Rate.ClassSpell.Buffs", 1.0f);
     setConfigPos(CONFIG_FLOAT_RATE_CORPSE_DECAY_LOOTED, "Rate.Corpse.Decay.Looted", 0.0f);
 
     setConfigPos(CONFIG_FLOAT_RATE_DURABILITY_LOSS_DAMAGE, "DurabilityLossChance.Damage", 0.5f);

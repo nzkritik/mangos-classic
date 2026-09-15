@@ -2913,6 +2913,32 @@ void WorldObject::PrintCooldownList(ChatHandler& chat) const
     chat.PSendSysMessage("Found %u permanent cooldown%s.", permCDCount, (permCDCount > 1) ? "s" : "");
 }
 
+// Aura types Rate.ClassSpell.Buffs scales: stats, armour and resistances, attack
+// power, spell damage and healing, mana regen, absorbs and damage shields. Nothing
+// here is a cost, duration, cooldown, chance or count.
+static bool IsClassBuffAura(uint32 aura)
+{
+    switch (aura)
+    {
+        case SPELL_AURA_MOD_DAMAGE_DONE:
+        case SPELL_AURA_DAMAGE_SHIELD:
+        case SPELL_AURA_MOD_RESISTANCE:
+        case SPELL_AURA_MOD_STAT:
+        case SPELL_AURA_SCHOOL_ABSORB:
+        case SPELL_AURA_MOD_PERCENT_STAT:
+        case SPELL_AURA_MOD_BASE_RESISTANCE:
+        case SPELL_AURA_MOD_POWER_REGEN:
+        case SPELL_AURA_MOD_ATTACK_POWER:
+        case SPELL_AURA_MOD_RANGED_ATTACK_POWER:
+        case SPELL_AURA_MOD_HEALING_DONE:
+        case SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE:
+        case SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE:
+            return true;
+        default:
+            return false;
+    }
+}
+
 int32 WorldObject::CalculateSpellEffectValue(Unit const* target, SpellEntry const* spellProto, SpellEffectIndex effect_index, int32 const* effBasePoints, bool maximum, bool finalUse) const
 {
     Unit const* unitCaster = dynamic_cast<Unit const*>(this);
@@ -3021,6 +3047,17 @@ int32 WorldObject::CalculateSpellEffectValue(Unit const* target, SpellEntry cons
             }
         }
     }
+
+    // Rate.ClassSpell.Buffs: positive, non-passive class buffs of a player or of a
+    // player's pet or totem. Scaled once here, where the aura's value is born; area
+    // auras copy the result to each target rather than recomputing it. Talents are
+    // passive and debuffs are negative, so both keep their stock values.
+    if (unitCaster && IsClassFamilySpell(spellProto) && !IsPassiveSpell(spellProto)
+            && IsClassBuffAura(spellProto->EffectApplyAuraName[effect_index])
+            && unitCaster->GetSpellModOwner()
+            && IsPositiveEffect(spellProto, effect_index, unitCaster, target))
+        value = std::floor(value * sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_BUFFS) + 0.5f);
+
     return value;
 }
 

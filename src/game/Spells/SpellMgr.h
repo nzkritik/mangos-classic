@@ -348,6 +348,14 @@ inline bool IsPassiveSpell(uint32 spellId)
     return (entry && IsPassiveSpell(entry));
 }
 
+// Class abilities: the spell families Mage (3) through Shaman (11). The
+// Rate.ClassSpell.* multipliers apply to these when the caster is a player or a
+// player's pet or totem.
+inline bool IsClassFamilySpell(SpellEntry const* spellInfo)
+{
+    return spellInfo->SpellFamilyName >= SPELLFAMILY_MAGE && spellInfo->SpellFamilyName <= SPELLFAMILY_SHAMAN;
+}
+
 inline bool IsPassiveSpellStackableWithRanks(SpellEntry const* spellProto)
 {
     if (!IsPassiveSpell(spellProto))

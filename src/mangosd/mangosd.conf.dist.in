@@ -1409,6 +1409,19 @@ Visibility.AIRelocationNotifyDelay = 1000
 #        Talent Point rates
 #        Default: 1
 #
+#    Rate.ClassSpell.Damage
+#    Rate.ClassSpell.Healing
+#    Rate.ClassSpell.Buffs
+#        Multipliers for class abilities (mage, warrior, warlock, priest, druid, rogue,
+#        hunter, paladin, shaman) cast by a player, or by a player's pet or totem.
+#        Damage: direct, over time and weapon strikes, spell power included.
+#        Healing: direct heals and heals over time, spell power included.
+#        Buffs: positive, non-passive class auras that add stats, armour or resistance,
+#        attack power, spell damage or healing, mana regen, absorbs or damage shields.
+#        Talents, debuffs, mana costs, durations and cooldowns are not affected, nor are
+#        creatures casting the same spells. 1.1 = +10%.
+#        Default: 1
+#
 #    Rate.Reputation.Gain
 #        Reputation Gain rate
 #        Default: 1
@@ -1535,6 +1548,9 @@ Rate.Honor = 1
 Rate.Mining.Amount = 1
 Rate.Mining.Next   = 1
 Rate.Talent = 1
+Rate.ClassSpell.Damage = 1
+Rate.ClassSpell.Healing = 1
+Rate.ClassSpell.Buffs = 1
 Rate.Reputation.Gain = 1
 Rate.Reputation.LowLevel.Kill    = 0.2
 Rate.Reputation.LowLevel.Quest   = 0.2

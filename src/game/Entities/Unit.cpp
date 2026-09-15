@@ -7102,6 +7102,11 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellSchoolMask schoolMask, Spel
     if (Player* modOwner = GetSpellModOwner())
         modOwner->ApplySpellMod(spellInfo->Id, damagetype == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE, tmpDamage);
 
+    // Rate.ClassSpell.Damage: class abilities of a player, or of a player's pet or totem.
+    // Damage over time is computed here once, when the aura is applied, not per tick.
+    if (IsClassFamilySpell(spellInfo) && GetSpellModOwner())
+        tmpDamage *= sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_DAMAGE);
+
     return tmpDamage > 0 ? uint32(tmpDamage) : 0;
 }
 
@@ -7237,6 +7242,10 @@ uint32 Unit::SpellHealingBonusDone(Unit* victim, SpellEntry const* spellInfo, Sp
     // apply spellmod to Done amount
     if (Player* modOwner = GetSpellModOwner())
         modOwner->ApplySpellMod(spellInfo->Id, damagetype == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE, heal);
+
+    // Rate.ClassSpell.Healing: as for damage, heals over time included
+    if (IsClassFamilySpell(spellInfo) && GetSpellModOwner())
+        heal *= sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_HEALING);
 
     return heal < 0 ? 0 : uint32(heal);
 }
@@ -7598,6 +7607,10 @@ uint32 Unit::MeleeDamageBonusDone(Unit* victim, uint32 pdamage, WeaponAttackType
     {
         if (Player* modOwner = GetSpellModOwner())
             modOwner->ApplySpellMod(spellInfo->Id, damagetype == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE, tmpDamage);
+
+        // Rate.ClassSpell.Damage: weapon strikes such as Heroic Strike, weapon included
+        if (IsClassFamilySpell(spellInfo) && GetSpellModOwner())
+            tmpDamage *= sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_DAMAGE);
     }
 
     // bonus result can be negative
