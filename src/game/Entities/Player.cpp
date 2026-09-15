@@ -20239,7 +20239,9 @@ void Player::AddCooldown(SpellEntry const& spellEntry, ItemPrototype const* item
         auto& cdData = cdDataItr->second;
         if (!cdData->IsPermanent() && (!cdData->IsSpellCDExpired(GetMap()->GetCurrentClockTime()) || !cdData->IsCatCDExpired(GetMap()->GetCurrentClockTime())))
         {
-            sLog.outError("Player::AddCooldown> Spell(%u) try to add and already existing cooldown %u?", spellEntry.Id, forcedDuration);
+            // Debug-level: the existing cooldown is simply kept, and playerbots
+            // re-cast often enough that an error line each time was noise.
+            DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Player::AddCooldown> Spell(%u) try to add and already existing cooldown %u?", spellEntry.Id, forcedDuration);
             return;
         }
         wasPermanent = cdData->IsPermanent();

@@ -1296,8 +1296,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         else
             Unit::DealSpellDamage(affectiveCaster, &spellDamageInfo, true, m_resetLeash);
 
-        // Bloodthirst
-        if (m_spellInfo->SpellFamilyName == SPELLFAMILY_WARRIOR && m_spellInfo->SpellFamilyFlags & uint64(0x0000000002000000))
+        // Bloodthirst. Mortal Strike and Shield Slam share this family flag, so
+        // match the icon as well (as EffectSchoolDMG does) - without it every
+        // Mortal Strike or Shield Slam logged a "not handled in BTAura" error.
+        if (m_spellInfo->SpellFamilyName == SPELLFAMILY_WARRIOR && m_spellInfo->SpellIconID == 38
+                && m_spellInfo->SpellFamilyFlags & uint64(0x0000000002000000))
         {
             uint32 BTAura = 0;
             switch (m_spellInfo->Id)

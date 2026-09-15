@@ -71,7 +71,9 @@ void AbstractPathMovementGenerator::Initialize(Unit& unit)
 
     if (m_path.empty())
     {
-        sLog.outError("AbstractPathMovementGenerator::Initialize Path empty for unit name %s entry %u dbguid %u.", unit.GetName(), unit.GetEntry(), unit.GetDbGuid());
+        // Debug-level: playerbots hit this constantly and it is harmless, so at
+        // error level it buried the world console.
+        DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "AbstractPathMovementGenerator::Initialize Path empty for unit name %s entry %u dbguid %u.", unit.GetName(), unit.GetEntry(), unit.GetDbGuid());
         return;
     }
 

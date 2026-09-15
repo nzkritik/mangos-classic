@@ -306,7 +306,9 @@ void Object::BuildMovementUpdate(ByteBuffer* data, uint8 updateFlags) const
         MANGOS_ASSERT(unit);
         if (unit->IsStopped() && unit->m_movementInfo.HasMovementFlag(MOVEFLAG_SPLINE_ENABLED))
         {
-            sLog.outError("%s is not moving but have spline movement enabled!", GetGuidStr().c_str());
+            // Debug-level: self-correcting (the flag is cleared right below) and
+            // raised constantly by playerbots, so not worth an error line each time.
+            DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "%s is not moving but have spline movement enabled!", GetGuidStr().c_str());
             ((Unit*)this)->m_movementInfo.RemoveMovementFlag(MovementFlags(MOVEFLAG_SPLINE_ENABLED | MOVEFLAG_FORWARD));
         }
 
