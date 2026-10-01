@@ -2260,6 +2260,7 @@ class Unit : public WorldObject
         void _ApplyAllAuraMods();
 
         float CalculateLevelPenalty(SpellEntry const* spellProto) const;
+        float CalculateCasterLevelBonus(SpellEntry const* spellProto, float fullBonus) const;
 
         void addFollower(FollowerReference* pRef) { m_FollowingRefManager.insertFirst(pRef); }
         void removeFollower(FollowerReference* /*pRef*/) { /* nothing to do yet */ }

@@ -2804,7 +2804,33 @@ uint32 Unit::CalculateDamage(WeaponAttackType attType, bool normalized, uint8 in
 
 float Unit::CalculateLevelPenalty(SpellEntry const* spellProto) const
 {
+    // PlayerSpellPower.LowLevelPenalty = 0: spell power counts in full for players and their pets and totems
+    if (!sWorld.getConfig(CONFIG_BOOL_PLAYER_SPELL_LOW_LEVEL_PENALTY) && GetSpellModOwner())
+        return 1.0f;
+
     return spellProto->spellLevel < 20 && spellProto->spellLevel > 0 ? (1.0f - ((20.0f - spellProto->spellLevel) * 0.0375f)) : 1.0f;
+}
+
+// Multiplier for a caster's magic class spell while levelling: 1 + fullBonus at level 1,
+// falling in a straight line to 1 at CasterLevelBonus.MaxLevel. Only spells of the
+// caster's own class family with the magic damage class count (not melee or ranged
+// abilities, not rogue poisons), cast by a player of a class in CasterLevelBonus.Classes
+// or by that player's pet or totem, at the owner's level.
+float Unit::CalculateCasterLevelBonus(SpellEntry const* spellProto, float fullBonus) const
+{
+    if (fullBonus <= 0.0f || !IsClassFamilySpell(spellProto) || spellProto->DmgClass != SPELL_DAMAGE_CLASS_MAGIC)
+        return 1.0f;
+
+    Player const* owner = GetSpellModOwner();
+    if (!owner || !(owner->getClassMask() & sWorld.getConfig(CONFIG_UINT32_CASTER_LEVEL_BONUS_CLASSES)))
+        return 1.0f;
+
+    uint32 const maxLevel = sWorld.getConfig(CONFIG_UINT32_CASTER_LEVEL_BONUS_MAX_LEVEL);
+    uint32 const level = owner->GetLevel();
+    if (level >= maxLevel)
+        return 1.0f;
+
+    return 1.0f + fullBonus * float(maxLevel - level) / float(maxLevel - 1);
 }
 
 void Unit::SendMeleeAttackStart(const Unit& victim) const
@@ -7107,6 +7133,9 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellSchoolMask schoolMask, Spel
     if (IsClassFamilySpell(spellInfo) && GetSpellModOwner())
         tmpDamage *= sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_DAMAGE);
 
+    // CasterLevelBonus.Damage: fades from full at level 1 to nothing at CasterLevelBonus.MaxLevel
+    tmpDamage *= CalculateCasterLevelBonus(spellInfo, sWorld.getConfig(CONFIG_FLOAT_CASTER_LEVEL_BONUS_DAMAGE));
+
     return tmpDamage > 0 ? uint32(tmpDamage) : 0;
 }
 
@@ -7246,6 +7275,9 @@ uint32 Unit::SpellHealingBonusDone(Unit* victim, SpellEntry const* spellInfo, Sp
     // Rate.ClassSpell.Healing: as for damage, heals over time included
     if (IsClassFamilySpell(spellInfo) && GetSpellModOwner())
         heal *= sWorld.getConfig(CONFIG_FLOAT_RATE_CLASS_SPELL_HEALING);
+
+    // CasterLevelBonus.Healing: as for damage
+    heal *= CalculateCasterLevelBonus(spellInfo, sWorld.getConfig(CONFIG_FLOAT_CASTER_LEVEL_BONUS_HEALING));
 
     return heal < 0 ? 0 : uint32(heal);
 }

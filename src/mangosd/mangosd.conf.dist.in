@@ -1422,6 +1422,31 @@ Visibility.AIRelocationNotifyDelay = 1000
 #        creatures casting the same spells. 1.1 = +10%.
 #        Default: 1
 #
+#    PlayerSpellPower.LowLevelPenalty
+#        Spells learned below level 20 get only part of the caster's spell damage and
+#        healing bonus (3.75% less per level under 20: a level-1 rank keeps 29%).
+#        0 removes that cut for players and their pets and totems; creatures keep it.
+#        Default: 1 (stock)
+#
+#    CasterLevelBonus.Damage
+#    CasterLevelBonus.Healing
+#        Extra damage / healing for casters while they level, to keep pace with melee
+#        classes using high-level weapons. The full bonus applies at level 1 and falls
+#        in a straight line to none at CasterLevelBonus.MaxLevel: 0.5 = +50% at level 1,
+#        +25% half way. Only the class's own magic spells count (not melee or ranged
+#        abilities, not poisons), cast by the player or their pet or totem.
+#        Applied after Rate.ClassSpell.*.
+#        Default: 0 (off)
+#
+#    CasterLevelBonus.MaxLevel
+#        Level at which the bonus reaches zero (2-255).
+#        Default: 60
+#
+#    CasterLevelBonus.Classes
+#        Class mask of the classes that get it: 2 Paladin, 16 Priest, 64 Shaman,
+#        128 Mage, 256 Warlock, 1024 Druid. Add them up.
+#        Default: 400 (Priest + Mage + Warlock)
+#
 #    Rate.Reputation.Gain
 #        Reputation Gain rate
 #        Default: 1
@@ -1551,6 +1576,11 @@ Rate.Talent = 1
 Rate.ClassSpell.Damage = 1
 Rate.ClassSpell.Healing = 1
 Rate.ClassSpell.Buffs = 1
+PlayerSpellPower.LowLevelPenalty = 1
+CasterLevelBonus.Damage = 0
+CasterLevelBonus.Healing = 0
+CasterLevelBonus.MaxLevel = 60
+CasterLevelBonus.Classes = 400
 Rate.Reputation.Gain = 1
 Rate.Reputation.LowLevel.Kill    = 0.2
 Rate.Reputation.LowLevel.Quest   = 0.2
