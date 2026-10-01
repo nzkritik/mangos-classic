@@ -393,6 +393,24 @@ void WorldSession::HandleGossipSelectOptionOpcode(WorldPacket& recv_data)
         if (!sScriptDevAIMgr.OnGossipSelect(_player, pGo, sender, action, code.empty() ? nullptr : code.c_str()))
             _player->OnGossipSelect(pGo, gossipListId);
     }
+    else if (guid == _player->GetObjectGuid())
+    {
+        // only a menu the server opened on the player himself, never a spoofed reply to an NPC's
+        if (!_player->IsSelfGossipOpen())
+        {
+            DEBUG_LOG("WORLD: HandleGossipSelectOptionOpcode - %s has no gossip menu open on himself.", guid.GetString().c_str());
+            return;
+        }
+
+        if (_player->CanUseSelfGossip() != SPELL_CAST_OK)
+        {
+            _player->GetPlayerMenu()->CloseGossip();
+            SendNotification("You can't do that right now.");
+            return;
+        }
+
+        _player->OnGossipSelect(_player, gossipListId);
+    }
 }
 
 void WorldSession::HandleSpiritHealerActivateOpcode(WorldPacket& recv_data)

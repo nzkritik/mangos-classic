@@ -11528,6 +11528,8 @@ void Player::PrepareGossipMenu(WorldObject* pSource, uint32 menuId, bool forceQu
 
     m_playerMenu->GetGossipMenu().SetMenuId(menuId);
 
+    m_selfGossipOpen = pSource == this;
+
     GossipMenuItemsMapBounds pMenuItemBounds = sObjectMgr.GetGossipMenuItemsMapBounds(menuId);
 
     Gender gender = GENDER_MALE;
@@ -11675,6 +11677,12 @@ void Player::PrepareGossipMenu(WorldObject* pSource, uint32 menuId, bool forceQu
                     break;
             }
         }
+        else if (pSource == this)
+        {
+            // a menu opened on oneself has no NPC behind it: no vendors, trainers, quests...
+            if (gossipMenu.option_id != GOSSIP_OPTION_GOSSIP)
+                hasMenuItem = false;
+        }
 
         if (hasMenuItem)
         {
@@ -11810,6 +11818,8 @@ void Player::OnGossipSelect(WorldObject* pSource, uint32 gossipListId)
             return;
         }
     }
+    else if (pSource == this && gossipOptionId != GOSSIP_OPTION_GOSSIP)
+        return;
 
     GossipMenuItemData const* pMenuData = gossipmenu.GetItemData(gossipListId);
     GossipMenuItemData menuData = {};
@@ -11838,7 +11848,8 @@ void Player::OnGossipSelect(WorldObject* pSource, uint32 gossipListId)
             else if (menuData.m_gAction_menu < 0)
             {
                 m_playerMenu->CloseGossip();
-                TalkedToCreature(pSource->GetEntry(), pSource->GetObjectGuid());
+                if (pSource != this)
+                    TalkedToCreature(pSource->GetEntry(), pSource->GetObjectGuid());
             }
 
             break;
@@ -11966,7 +11977,22 @@ void Player::OnGossipSelect(WorldObject* pSource, uint32 gossipListId)
             GetMap()->ScriptsStart(SCRIPT_TYPE_GOSSIP, menuData.m_gAction_script, pSource, this, Map::SCRIPT_EXEC_PARAM_UNIQUE_BY_SOURCE);
         else if (pSource->GetTypeId() == TYPEID_GAMEOBJECT)
             GetMap()->ScriptsStart(SCRIPT_TYPE_GOSSIP, menuData.m_gAction_script, this, pSource, Map::SCRIPT_EXEC_PARAM_UNIQUE_BY_TARGET);
+        else if (pSource == this)
+            GetMap()->ScriptsStart(SCRIPT_TYPE_GOSSIP, menuData.m_gAction_script, this, this, Map::SCRIPT_EXEC_PARAM_UNIQUE_BY_TARGET);
     }
+}
+
+SpellCastResult Player::CanUseSelfGossip() const
+{
+    if (!IsAlive())
+        return SPELL_FAILED_CASTER_DEAD;
+    if (IsInCombat())
+        return SPELL_FAILED_AFFECTING_COMBAT;
+    if (IsTaxiFlying())
+        return SPELL_FAILED_NOT_ON_TAXI;
+    if (InBattleGround())
+        return SPELL_FAILED_NOT_HERE;
+    return SPELL_CAST_OK;
 }
 
 uint32 Player::GetGossipTextId(WorldObject* pSource) const

@@ -1216,6 +1216,11 @@ class Player : public Unit
         uint32 GetGossipTextId(WorldObject* pSource) const;
         uint32 GetDefaultGossipMenuForSource(WorldObject* pSource) const;
 
+        // A gossip menu the player opens on himself (an item such as the Pocket
+        // Teleporter): the client talks to the player's own guid.
+        bool IsSelfGossipOpen() const { return m_selfGossipOpen; }
+        SpellCastResult CanUseSelfGossip() const;
+
         /*********************************************************/
         /***                    QUEST SYSTEM                   ***/
         /*********************************************************/
@@ -2496,6 +2501,7 @@ class Player : public Unit
         GridReference<Player> m_gridRef;
         MapReference m_mapRef;
         std::unique_ptr<PlayerMenu> m_playerMenu;
+        bool m_selfGossipOpen = false;
 
 #ifdef BUILD_DEPRECATED_PLAYERBOT
         PlayerbotAI* m_playerbotAI;

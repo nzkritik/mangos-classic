@@ -421,11 +421,49 @@ struct LinkensBoomerang : public SpellScript
     }
 };
 
+/*#####
+# item_pocket_teleporter
+#####*/
+
+// Opens the Steamwheedle teleporter's gossip menu (the NPC's, menu 61000 in the
+// world DB) on the player himself, so the item works anywhere, any number of times.
+enum
+{
+    GOSSIP_MENU_POCKET_TELEPORTER = 61000,
+};
+
+bool ItemUse_item_pocket_teleporter(Player* pPlayer, Item* pItem, SpellCastTargets const& targets)
+{
+    SpellCastResult result = pPlayer->CanUseSelfGossip();
+    if (result != SPELL_CAST_OK)
+    {
+        pPlayer->SendEquipError(EQUIP_ERR_NONE, pItem, nullptr);   // un-grey the item
+        if (SpellEntry const* spellInfo = GetSpellStore()->LookupEntry<SpellEntry>(pItem->GetProto()->Spells[0].SpellId))
+            Spell::SendCastResult(pPlayer, spellInfo, result);
+        return true;
+    }
+
+    // let the item's own on-use spell (an instant dummy) finish the use, so the
+    // client is not left waiting for a cast result, then open the menu
+    SpellCastTargets castTargets;
+    castTargets = targets;
+    pPlayer->CastItemUseSpell(pItem, castTargets, 0);
+
+    pPlayer->PrepareGossipMenu(pPlayer, GOSSIP_MENU_POCKET_TELEPORTER);
+    pPlayer->SendPreparedGossip(pPlayer);
+    return true;
+}
+
 void AddSC_item_scripts()
 {
     Script* pNewScript = new Script;
     pNewScript->Name = "item_orb_of_draconic_energy";
     pNewScript->pItemUse = &ItemUse_item_orb_of_draconic_energy;
+    pNewScript->RegisterSelf();
+
+    pNewScript = new Script;
+    pNewScript->Name = "item_pocket_teleporter";
+    pNewScript->pItemUse = &ItemUse_item_pocket_teleporter;
     pNewScript->RegisterSelf();
 
     RegisterSpellScript<AshbringerItemAura>("spell_ashbringer_item");
