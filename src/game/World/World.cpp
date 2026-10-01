@@ -460,6 +460,7 @@ void World::LoadConfigSettings(bool reload)
     setConfig(CONFIG_BOOL_PLAYER_SPELL_LOW_LEVEL_PENALTY, "PlayerSpellPower.LowLevelPenalty", true);
     setConfigPos(CONFIG_FLOAT_CASTER_LEVEL_BONUS_DAMAGE, "CasterLevelBonus.Damage", 0.0f);
     setConfigPos(CONFIG_FLOAT_CASTER_LEVEL_BONUS_HEALING, "CasterLevelBonus.Healing", 0.0f);
+    setConfigPos(CONFIG_FLOAT_FERAL_WEAPON_DAMAGE, "FeralWeaponDamage", 0.0f);
     setConfigMinMax(CONFIG_UINT32_CASTER_LEVEL_BONUS_MAX_LEVEL, "CasterLevelBonus.MaxLevel", 60, 2, 255);
     setConfig(CONFIG_UINT32_CASTER_LEVEL_BONUS_CLASSES, "CasterLevelBonus.Classes", 400);
     setConfigPos(CONFIG_FLOAT_RATE_CORPSE_DECAY_LOOTED, "Rate.Corpse.Decay.Looted", 0.0f);

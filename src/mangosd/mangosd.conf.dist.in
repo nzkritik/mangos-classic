@@ -1447,6 +1447,15 @@ Visibility.AIRelocationNotifyDelay = 1000
 #        128 Mage, 256 Warlock, 1024 Druid. Add them up.
 #        Default: 400 (Priest + Mage + Warlock)
 #
+#    FeralWeaponDamage
+#        Cat and Bear Form normally ignore the weapon: form damage is level-based. This
+#        adds the main-hand weapon's damage per second, at the form's own attack speed
+#        (cat 1.0 s, bear 2.5 s), times this factor. 1 = the weapon counts in full, as
+#        it does for other melee. White hits and the abilities built on weapon damage
+#        (Claw, Shred, Ravage, Maul) follow; fixed-damage ones (Rake, Swipe) do not.
+#        Attack power from the form is unchanged.
+#        Default: 0 (stock)
+#
 #    Rate.Reputation.Gain
 #        Reputation Gain rate
 #        Default: 1
@@ -1581,6 +1590,7 @@ CasterLevelBonus.Damage = 0
 CasterLevelBonus.Healing = 0
 CasterLevelBonus.MaxLevel = 60
 CasterLevelBonus.Classes = 400
+FeralWeaponDamage = 0
 Rate.Reputation.Gain = 1
 Rate.Reputation.LowLevel.Kill    = 0.2
 Rate.Reputation.LowLevel.Quest   = 0.2

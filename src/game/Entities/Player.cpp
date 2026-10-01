@@ -7165,7 +7165,12 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
             m_weaponDamageInfo.weapon[attType].lines = 1;
 
         if (!CanUseEquippedWeapon(attType))
+        {
+            // FeralWeaponDamage: a feral form's damage includes the main-hand weapon
+            if (attType == BASE_ATTACK && IsAttackSpeedOverridenShapeShift() && CanModifyStats())
+                UpdateDamagePhysical(BASE_ATTACK);
             return;
+        }
 
         if (proto->Delay)
         {

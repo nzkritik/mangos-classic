@@ -22,6 +22,7 @@
 #include "Entities/Creature.h"
 #include "Globals/SharedDefines.h"
 #include "Spells/SpellAuras.h"
+#include "World/World.h"
 
 /*#######################################
 ########                         ########
@@ -335,6 +336,22 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, fl
 
         weapon_mindamage = lvl * 0.85f * att_speed;
         weapon_maxdamage = lvl * 1.25f * att_speed;
+
+        // FeralWeaponDamage: add the main-hand weapon's damage per second, at the form's own
+        // attack speed, so a weapon counts in Cat and Bear Form as it does for other melee
+        float const feralWeapon = sWorld.getConfig(CONFIG_FLOAT_FERAL_WEAPON_DAMAGE);
+        if (feralWeapon > 0.0f && attType == BASE_ATTACK && index == 0)
+        {
+            if (Item* weapon = GetWeaponForAttack(BASE_ATTACK, true, false))
+            {
+                if (uint32 delay = weapon->GetProto()->Delay)
+                {
+                    float const perSwing = att_speed * float(IN_MILLISECONDS) / float(delay) * feralWeapon;
+                    weapon_mindamage += GetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, 0) * perSwing;
+                    weapon_maxdamage += GetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, 0) * perSwing;
+                }
+            }
+        }
     }
     else if (!CanUseEquippedWeapon(attType))                // check if player not in form but still can't use weapon (broken/etc)
     {
