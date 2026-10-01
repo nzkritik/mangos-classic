@@ -1219,6 +1219,8 @@ class Player : public Unit
         // A gossip menu the player opens on himself (an item such as the Pocket
         // Teleporter): the client talks to the player's own guid.
         bool IsSelfGossipOpen() const { return m_selfGossipOpen; }
+        // battleground whose list a self gossip menu last showed; the only one it may join
+        BattleGroundTypeId GetSelfBattleMasterBG() const { return m_selfBattleMasterBG; }
         SpellCastResult CanUseSelfGossip() const;
 
         /*********************************************************/
@@ -2502,6 +2504,7 @@ class Player : public Unit
         MapReference m_mapRef;
         std::unique_ptr<PlayerMenu> m_playerMenu;
         bool m_selfGossipOpen = false;
+        BattleGroundTypeId m_selfBattleMasterBG = BATTLEGROUND_TYPE_NONE;
 
 #ifdef BUILD_DEPRECATED_PLAYERBOT
         PlayerbotAI* m_playerbotAI;

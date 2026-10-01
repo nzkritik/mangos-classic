@@ -119,12 +119,21 @@ void WorldSession::HandleBattlemasterJoinOpcode(WorldPacket& recv_data)
     if (_player->InBattleGround())
         return;
 
-    Creature* unit = GetPlayer()->GetMap()->GetCreature(guid);
-    if (!unit)
-        return;
+    if (guid == _player->GetObjectGuid())
+    {
+        // a battleground list a self gossip menu (Pocket Teleporter) showed, for this battleground only
+        if (!_player->IsSelfGossipOpen() || _player->GetSelfBattleMasterBG() != bgTypeId || _player->CanUseSelfGossip() != SPELL_CAST_OK)
+            return;
+    }
+    else
+    {
+        Creature* unit = GetPlayer()->GetMap()->GetCreature(guid);
+        if (!unit)
+            return;
 
-    if (!unit->isBattleMaster())                            // it's not battlemaster
-        return;
+        if (!unit->isBattleMaster())                        // it's not battlemaster
+            return;
+    }
 
     // get bg instance or bg template if instance not found
     BattleGround* bg = nullptr;

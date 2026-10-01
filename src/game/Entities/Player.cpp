@@ -11529,6 +11529,7 @@ void Player::PrepareGossipMenu(WorldObject* pSource, uint32 menuId, bool forceQu
     m_playerMenu->GetGossipMenu().SetMenuId(menuId);
 
     m_selfGossipOpen = pSource == this;
+    m_selfBattleMasterBG = BATTLEGROUND_TYPE_NONE;
 
     GossipMenuItemsMapBounds pMenuItemBounds = sObjectMgr.GetGossipMenuItemsMapBounds(menuId);
 
@@ -11680,7 +11681,8 @@ void Player::PrepareGossipMenu(WorldObject* pSource, uint32 menuId, bool forceQu
         else if (pSource == this)
         {
             // a menu opened on oneself has no NPC behind it: no vendors, trainers, quests...
-            if (gossipMenu.option_id != GOSSIP_OPTION_GOSSIP)
+            // Plain gossip, and battleground lists whose option id names the battleground.
+            if (gossipMenu.option_id != GOSSIP_OPTION_GOSSIP && gossipMenu.option_id != GOSSIP_OPTION_BATTLEFIELD)
                 hasMenuItem = false;
         }
 
@@ -11728,7 +11730,9 @@ void Player::PrepareGossipMenu(WorldObject* pSource, uint32 menuId, bool forceQu
                 strOptionText.append(")");
             }
 
-            m_playerMenu->GetGossipMenu().AddMenuItem(gossipMenu.option_icon, strOptionText, 0, gossipMenu.option_id, strBoxText, gossipMenu.box_coded);
+            // a self menu's battleground option carries its BattleGroundTypeId (the option id) as the sender
+            uint32 sender = pSource == this && gossipMenu.option_id == GOSSIP_OPTION_BATTLEFIELD ? gossipMenu.id : 0;
+            m_playerMenu->GetGossipMenu().AddMenuItem(gossipMenu.option_icon, strOptionText, sender, gossipMenu.option_id, strBoxText, gossipMenu.box_coded);
             m_playerMenu->GetGossipMenu().AddGossipMenuItemData(gossipMenu.action_menu_id, gossipMenu.action_poi_id, gossipMenu.action_script_id);
         }
     }
@@ -11818,7 +11822,7 @@ void Player::OnGossipSelect(WorldObject* pSource, uint32 gossipListId)
             return;
         }
     }
-    else if (pSource == this && gossipOptionId != GOSSIP_OPTION_GOSSIP)
+    else if (pSource == this && gossipOptionId != GOSSIP_OPTION_GOSSIP && gossipOptionId != GOSSIP_OPTION_BATTLEFIELD)
         return;
 
     GossipMenuItemData const* pMenuData = gossipmenu.GetItemData(gossipListId);
@@ -11907,13 +11911,18 @@ void Player::OnGossipSelect(WorldObject* pSource, uint32 gossipListId)
             break;
         case GOSSIP_OPTION_BATTLEFIELD:
         {
-            BattleGroundTypeId bgTypeId = sBattleGroundMgr.GetBattleMasterBG(pSource->GetEntry());
+            BattleGroundTypeId bgTypeId = pSource == this
+                ? BattleGroundTypeId(m_playerMenu->GossipOptionSender(gossipListId))
+                : sBattleGroundMgr.GetBattleMasterBG(pSource->GetEntry());
 
-            if (bgTypeId == BATTLEGROUND_TYPE_NONE)
+            if (bgTypeId == BATTLEGROUND_TYPE_NONE || !sBattleGroundMgr.GetBattleGroundTemplate(bgTypeId))
             {
                 sLog.outError("a user (guid %u) requested battlegroundlist from a npc who is no battlemaster", GetGUIDLow());
                 return;
             }
+
+            if (pSource == this)
+                m_selfBattleMasterBG = bgTypeId;
 
             GetSession()->SendBattleGroundList(guid, bgTypeId);
             break;
