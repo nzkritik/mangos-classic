@@ -2753,11 +2753,11 @@ void Player::GiveLevel(uint32 level)
 
     InitTalentForLevel();
 
-    // LearnSpellsOnLevelUp: everything the class trainers teach up to this level,
-    // plus class-quest spells - the same routine the playerbot factory uses.
-    // After SetLevel so the level checks see the new level; talents stay manual.
-    if (sWorld.getConfig(CONFIG_BOOL_LEARN_SPELLS_ON_LEVELUP))
-        learnClassLevelSpells();
+    // LearnSpellsOnLevelUp and friends: class spells, riding and class items up to
+    // this level. After SetLevel so the level checks see the new level.
+#ifdef ENABLE_PLAYERBOTS
+    GrantLevelUpRewards();
+#endif
 
     UpdateAllStats();
 
@@ -18346,6 +18346,10 @@ void Player::learnQuestRewardedSpells(Quest const* quest)
 {
     uint32 spell_id = quest->GetRewSpellCast();
 
+    // as in RewardQuest: without a cast spell the shown spell is cast (priest racial spells)
+    if (!spell_id)
+        spell_id = quest->GetRewSpell();
+
     // skip quests without rewarded spell
     if (!spell_id)
         return;
@@ -19468,6 +19472,7 @@ void Player::learnClassLevelSpells(bool includeHighLevelQuestRewards)
                     case SKILL_MAIL:
                     case SKILL_HOLY2:
                     case SKILL_LOCKPICKING:
+                    case SKILL_POISONS:             // rogue poison recipes are family 0
                     break;
 
                     default: continue;
@@ -19505,6 +19510,59 @@ void Player::learnClassLevelSpells(bool includeHighLevelQuestRewards)
                 CastSpell(this, tSpell->spell, TRIGGERED_OLD_TRIGGERED);
             }
         }
+    }
+}
+#endif
+
+#ifdef ENABLE_PLAYERBOTS
+// Everything a class would otherwise fetch from trainers and class quests, for the
+// current level: on level-up, and on login to catch up characters made before.
+void Player::GrantLevelUpRewards()
+{
+    // bots keep the stock routine; their factory gears them up itself
+    bool const realPlayer = isRealPlayer();
+
+    // class quests of level 60 (Charger, Dreadsteed, Ritual of Doom) for real players only
+    if (sWorld.getConfig(CONFIG_BOOL_LEARN_SPELLS_ON_LEVELUP))
+        learnClassLevelSpells(realPlayer);
+
+    if (!realPlayer)
+        return;
+
+    // riding trainer: Apprentice Riding (skill 75) at 40, Journeyman Riding (150) at 60
+    if (sWorld.getConfig(CONFIG_BOOL_LEARN_RIDING_ON_LEVELUP))
+    {
+        if (GetLevel() >= 40 && !HasSpell(33388))
+            CastSpell(this, 33389, TRIGGERED_OLD_TRIGGERED);
+        if (GetLevel() >= 60 && !HasSpell(33391))
+            CastSpell(this, 33392, TRIGGERED_OLD_TRIGGERED);
+    }
+
+    if (!sWorld.getConfig(CONFIG_BOOL_GRANT_ITEMS_ON_LEVELUP))
+        return;
+
+    // each item once: a character who still has one (bank included) gets no other
+    for (PlayerLevelUpItem const& entry : sObjectMgr.GetPlayerLevelUpItems())
+    {
+        if (entry.level > GetLevel())
+            continue;
+        if (entry.raceMask && !(entry.raceMask & getRaceMask()))
+            continue;
+        if (entry.classMask && !(entry.classMask & getClassMask()))
+            continue;
+        if (HasItemCount(entry.item, 1, true))
+            continue;
+
+        ItemPosCountVec dest;
+        if (CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry.item, entry.amount) != EQUIP_ERR_OK)
+        {
+            ItemPrototype const* proto = ObjectMgr::GetItemPrototype(entry.item);
+            ChatHandler(this).PSendSysMessage("Your %s is waiting: make room in your bags, then log in again or level up.", proto->Name1);
+            continue;
+        }
+
+        if (Item* item = StoreNewItem(dest, entry.item, true, Item::GenerateItemRandomPropertyId(entry.item)))
+            SendNewItem(item, entry.amount, true, false);
     }
 }
 #endif

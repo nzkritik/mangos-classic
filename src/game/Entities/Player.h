@@ -260,6 +260,19 @@ struct PlayerInfo
     PlayerLevelInfo* levelInfo;                             //[level-1] 0..MaxPlayerLevel-1
 };
 
+// player_levelup_item: an item a class needs for its abilities (shaman totems,
+// thieves' tools), handed out once the character reaches the level
+struct PlayerLevelUpItem
+{
+    uint32 raceMask;                                        // 0 = every race
+    uint32 classMask;                                       // 0 = every class
+    uint32 level;
+    uint32 item;
+    uint32 amount;
+};
+
+typedef std::vector<PlayerLevelUpItem> PlayerLevelUpItemList;
+
 struct PvPInfo
 {
     PvPInfo() : inPvPCombat(false), inPvPEnforcedArea(false), inPvPCapturePoint(false), isPvPFlagCarrier(false), timerPvPRemaining(0), timerPvPContestedRemaining(0) {}
@@ -1485,6 +1498,7 @@ class Player : public Unit
         void learnSpellHighRank(uint32 spellid);
 #ifdef ENABLE_PLAYERBOTS
         void learnClassLevelSpells(bool includeHighLevelQuestRewards = false);
+        void GrantLevelUpRewards();
 #endif
 
         uint32 GetFreeTalentPoints() const { return GetUInt32Value(PLAYER_CHARACTER_POINTS1); }

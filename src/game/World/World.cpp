@@ -662,6 +662,9 @@ void World::LoadConfigSettings(bool reload)
 
     setConfig(CONFIG_BOOL_ALWAYS_MAX_SKILL_FOR_LEVEL, "AlwaysMaxSkillForLevel", false);
     setConfig(CONFIG_BOOL_LEARN_SPELLS_ON_LEVELUP, "LearnSpellsOnLevelUp", false);
+    setConfig(CONFIG_BOOL_LEARN_RIDING_ON_LEVELUP, "LearnRidingOnLevelUp", false);
+    setConfig(CONFIG_BOOL_GRANT_ITEMS_ON_LEVELUP, "GrantItemsOnLevelUp", false);
+    setConfig(CONFIG_BOOL_LEVELUP_REWARDS_ON_LOGIN, "LevelUpRewardsOnLogin", false);
 
     setConfig(CONFIG_UINT32_CHATFLOOD_MESSAGE_COUNT, "ChatFlood.MessageCount", 10);
     setConfig(CONFIG_UINT32_CHATFLOOD_MESSAGE_DELAY, "ChatFlood.MessageDelay", 1);
@@ -1182,6 +1185,9 @@ void World::SetInitialWorldSettings()
 
     sLog.outString("Loading Player Create Info & Level Stats...");
     sObjectMgr.LoadPlayerInfo();
+
+    sLog.outString("Loading Player Level-up Items...");
+    sObjectMgr.LoadPlayerLevelUpItems();
     sLog.outString(">>> Player Create Info & Level Stats loaded");
     sLog.outString();
 

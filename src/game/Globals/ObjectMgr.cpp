@@ -3943,6 +3943,56 @@ uint32 ObjectMgr::GetHonorStandingPositionByGUID(uint32 guid, uint32 side)
     return 0;
 }
 
+void ObjectMgr::LoadPlayerLevelUpItems()
+{
+    m_playerLevelUpItems.clear();
+
+    //                                                       0          1           2      3     4
+    auto queryResult = WorldDatabase.Query("SELECT race_mask, class_mask, level, item, amount FROM player_levelup_item");
+
+    uint32 count = 0;
+
+    if (!queryResult)
+    {
+        BarGoLink bar(1);
+        bar.step();
+        sLog.outString(">> Loaded %u player level-up items", count);
+        sLog.outString();
+        return;
+    }
+
+    BarGoLink bar(queryResult->GetRowCount());
+
+    do
+    {
+        bar.step();
+        Field* fields = queryResult->Fetch();
+
+        PlayerLevelUpItem entry;
+        entry.raceMask  = fields[0].GetUInt32();
+        entry.classMask = fields[1].GetUInt32();
+        entry.level     = fields[2].GetUInt32();
+        entry.item      = fields[3].GetUInt32();
+        entry.amount    = fields[4].GetUInt32();
+
+        if (!GetItemPrototype(entry.item))
+        {
+            sLog.outErrorDb("Table `player_levelup_item` has nonexistent item %u, skipped", entry.item);
+            continue;
+        }
+
+        if (!entry.amount)
+            entry.amount = 1;
+
+        m_playerLevelUpItems.push_back(entry);
+        ++count;
+    }
+    while (queryResult->NextRow());
+
+    sLog.outString(">> Loaded %u player level-up items", count);
+    sLog.outString();
+}
+
 void ObjectMgr::GetPlayerClassLevelInfo(uint32 class_, uint32 level, PlayerClassLevelInfo* info) const
 {
     if (level < 1 || class_ >= MAX_CLASSES)

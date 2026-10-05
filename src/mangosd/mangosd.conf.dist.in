@@ -639,6 +639,24 @@ LogColors = ""
 #        Default: 0 (false)
 #                 1 (true)
 #
+#    LearnRidingOnLevelUp
+#        Real players learn Apprentice Riding at 40 and Journeyman Riding at 60, as from a riding trainer
+#        Default: 0 (false)
+#                 1 (true)
+#
+#    GrantItemsOnLevelUp
+#        Real players receive the items of the world table player_levelup_item (shaman totems,
+#        thieves' tools) at the listed level, unless they already have one, bank included
+#        Default: 0 (false)
+#                 1 (true)
+#
+#    LevelUpRewardsOnLogin
+#        Run the three above on every login of a real player too, so characters made before
+#        catch up on what they missed. LearnSpellsOnLevelUp also teaches real players
+#        level-60 class-quest spells (Charger, Dreadsteed)
+#        Default: 0 (false)
+#                 1 (true)
+#
 #    ActivateWeather
 #        Activate weather system
 #        Default: 1 (true)
@@ -850,6 +868,9 @@ LongFlightPathsPersistence = 0
 AllFlightPaths = 0
 AlwaysMaxSkillForLevel = 0
 LearnSpellsOnLevelUp = 0
+LearnRidingOnLevelUp = 0
+GrantItemsOnLevelUp = 0
+LevelUpRewardsOnLogin = 0
 ActivateWeather = 1
 CastUnstuck = 1
 MaxSpellCastsInChain = 20

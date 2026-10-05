@@ -914,6 +914,12 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder* holder)
     if (pCurrChar->HasAtLoginFlag(AT_LOGIN_FIRST))
         pCurrChar->RemoveAtLoginFlag(AT_LOGIN_FIRST);
 
+#ifdef ENABLE_PLAYERBOTS
+    // catch up on level-up rewards a character missed (made before they existed)
+    if (sWorld.getConfig(CONFIG_BOOL_LEVELUP_REWARDS_ON_LOGIN) && pCurrChar->isRealPlayer())
+        pCurrChar->GrantLevelUpRewards();
+#endif
+
     // show time before shutdown if shutdown planned.
     if (sWorld.IsShutdowning())
         sWorld.ShutdownMsg(true, pCurrChar);
