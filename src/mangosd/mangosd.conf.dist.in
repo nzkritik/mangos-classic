@@ -684,6 +684,13 @@ LogColors = ""
 #        Default: 0 (false)
 #                 1 (true)
 #
+#    Instance.IgnoreAttunement
+#        Ignore attunements: the item or quest an instance entrance asks for (Drakefire Amulet
+#        for Onyxia, Blackhand's Command for Blackwing Lair, Naxxramas), and the Seal of Ascension
+#        that opens Upper Blackrock Spire. Key-locked doors inside instances are database locks.
+#        Default: 0 (false)
+#                 1 (true)
+#
 #    Instance.IgnoreRaid
 #        Ignore raid requirement to enter instance
 #        Default: 0 (false)
@@ -877,6 +884,7 @@ CastUnstuck = 1
 MaxSpellCastsInChain = 20
 RabbitDay = 0
 Instance.IgnoreLevel = 0
+Instance.IgnoreAttunement = 0
 Instance.IgnoreRaid = 0
 Instance.StrictCombatLockdown = 0
 Instance.ResetTimeHour = 4

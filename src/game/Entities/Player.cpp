@@ -20138,8 +20138,13 @@ AreaLockStatus Player::GetAreaTriggerLockStatus(AreaTrigger const* at, uint32& m
         return AREA_LOCKSTATUS_OK;
 #endif
 
+    // Instance.IgnoreAttunement: no attunement item or quest (Onyxia, BWL, Naxxramas)
+    bool const ignoreAttunement = sWorld.getConfig(CONFIG_BOOL_INSTANCE_IGNORE_ATTUNEMENT);
+
     // Item Requirements: must have requiredItem OR requiredItem2, report the first one that's missing
-    if (at->requiredItem)
+    if (ignoreAttunement)
+        ;
+    else if (at->requiredItem)
     {
         if (!HasItemCount(at->requiredItem, 1) &&
                 (!at->requiredItem2 || !HasItemCount(at->requiredItem2, 1)))
@@ -20155,7 +20160,7 @@ AreaLockStatus Player::GetAreaTriggerLockStatus(AreaTrigger const* at, uint32& m
     }
 
     // Quest Requirements
-    if (at->requiredQuest && !GetQuestRewardStatus(at->requiredQuest))
+    if (at->requiredQuest && !ignoreAttunement && !GetQuestRewardStatus(at->requiredQuest))
     {
         miscRequirement = at->requiredQuest;
         return AREA_LOCKSTATUS_QUEST_NOT_COMPLETED;

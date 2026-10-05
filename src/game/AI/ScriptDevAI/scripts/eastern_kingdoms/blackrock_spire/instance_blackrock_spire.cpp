@@ -25,6 +25,7 @@ EndScriptData
 
 #include "AI/ScriptDevAI/include/sc_common.h"
 #include "blackrock_spire.h"
+#include "World/World.h"
 
 enum
 {
@@ -496,7 +497,8 @@ void instance_blackrock_spire::DoOpenUpperDoorIfCan(Player* pPlayer)
     if (m_bUpperDoorOpened)
         return;
 
-    if (pPlayer->HasItemCount(ITEM_SEAL_OF_ASCENSION, 1))
+    // Instance.IgnoreAttunement opens the door for anyone, seal or not
+    if (pPlayer->HasItemCount(ITEM_SEAL_OF_ASCENSION, 1) || sWorld.getConfig(CONFIG_BOOL_INSTANCE_IGNORE_ATTUNEMENT))
     {
         m_uiDragonspineDoorTimer = 100;
         m_uiDragonspineGoCount = 0;
