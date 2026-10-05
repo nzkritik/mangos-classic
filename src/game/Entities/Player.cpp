@@ -19529,6 +19529,22 @@ void Player::GrantLevelUpRewards()
     if (!realPlayer)
         return;
 
+    // the explicit list, for spells the trainer pass misses (Judgement)
+    if (sWorld.getConfig(CONFIG_BOOL_LEARN_SPELLS_ON_LEVELUP))
+    {
+        for (PlayerLevelUpSpell const& entry : sObjectMgr.GetPlayerLevelUpSpells())
+        {
+            if (entry.level > GetLevel() || HasSpell(entry.spell))
+                continue;
+            if (entry.raceMask && !(entry.raceMask & getRaceMask()))
+                continue;
+            if (entry.classMask && !(entry.classMask & getClassMask()))
+                continue;
+
+            learnSpell(entry.spell, false);
+        }
+    }
+
     // riding trainer: Apprentice Riding (skill 75) at 40, Journeyman Riding (150) at 60
     if (sWorld.getConfig(CONFIG_BOOL_LEARN_RIDING_ON_LEVELUP))
     {

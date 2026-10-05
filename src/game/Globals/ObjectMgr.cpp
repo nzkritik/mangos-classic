@@ -3993,6 +3993,52 @@ void ObjectMgr::LoadPlayerLevelUpItems()
     sLog.outString();
 }
 
+void ObjectMgr::LoadPlayerLevelUpSpells()
+{
+    m_playerLevelUpSpells.clear();
+
+    //                                                       0          1           2      3
+    auto queryResult = WorldDatabase.Query("SELECT race_mask, class_mask, level, spell FROM player_levelup_spell");
+
+    uint32 count = 0;
+
+    if (!queryResult)
+    {
+        BarGoLink bar(1);
+        bar.step();
+        sLog.outString(">> Loaded %u player level-up spells", count);
+        sLog.outString();
+        return;
+    }
+
+    BarGoLink bar(queryResult->GetRowCount());
+
+    do
+    {
+        bar.step();
+        Field* fields = queryResult->Fetch();
+
+        PlayerLevelUpSpell entry;
+        entry.raceMask  = fields[0].GetUInt32();
+        entry.classMask = fields[1].GetUInt32();
+        entry.level     = fields[2].GetUInt32();
+        entry.spell     = fields[3].GetUInt32();
+
+        if (!sSpellTemplate.LookupEntry<SpellEntry>(entry.spell))
+        {
+            sLog.outErrorDb("Table `player_levelup_spell` has nonexistent spell %u, skipped", entry.spell);
+            continue;
+        }
+
+        m_playerLevelUpSpells.push_back(entry);
+        ++count;
+    }
+    while (queryResult->NextRow());
+
+    sLog.outString(">> Loaded %u player level-up spells", count);
+    sLog.outString();
+}
+
 void ObjectMgr::GetPlayerClassLevelInfo(uint32 class_, uint32 level, PlayerClassLevelInfo* info) const
 {
     if (level < 1 || class_ >= MAX_CLASSES)

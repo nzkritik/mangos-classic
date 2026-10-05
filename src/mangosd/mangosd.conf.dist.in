@@ -653,7 +653,8 @@ LogColors = ""
 #    LevelUpRewardsOnLogin
 #        Run the three above on every login of a real player too, so characters made before
 #        catch up on what they missed. LearnSpellsOnLevelUp also teaches real players
-#        level-60 class-quest spells (Charger, Dreadsteed)
+#        level-60 class-quest spells (Charger, Dreadsteed) and the spells of the world table
+#        player_levelup_spell, for any the trainer data misses
 #        Default: 0 (false)
 #                 1 (true)
 #

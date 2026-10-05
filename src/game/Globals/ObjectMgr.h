@@ -530,6 +530,7 @@ class ObjectMgr
         void GetPlayerLevelInfo(uint32 race, uint32 class_, uint32 level, PlayerLevelInfo* info) const;
 
         PlayerLevelUpItemList const& GetPlayerLevelUpItems() const { return m_playerLevelUpItems; }
+        PlayerLevelUpSpellList const& GetPlayerLevelUpSpells() const { return m_playerLevelUpSpells; }
 
         ObjectGuid GetPlayerGuidByName(std::string name) const;
         int32 GetPlayerMapIdByGUID(ObjectGuid const& guid) const;
@@ -736,6 +737,7 @@ class ObjectMgr
 
         void LoadPlayerInfo();
         void LoadPlayerLevelUpItems();
+        void LoadPlayerLevelUpSpells();
         void LoadPetLevelInfo();
         void LoadExplorationBaseXP();
         void LoadPetNames();
@@ -1299,6 +1301,7 @@ class ObjectMgr
         typedef std::set<std::wstring> ReservedNamesMap;
         ReservedNamesMap    m_ReservedNames;
         PlayerLevelUpItemList m_playerLevelUpItems;
+        PlayerLevelUpSpellList m_playerLevelUpSpells;
 
         TaxiShortcutMap     m_TaxiShortcutMap;
 

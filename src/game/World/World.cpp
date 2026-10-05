@@ -1188,6 +1188,9 @@ void World::SetInitialWorldSettings()
 
     sLog.outString("Loading Player Level-up Items...");
     sObjectMgr.LoadPlayerLevelUpItems();
+
+    sLog.outString("Loading Player Level-up Spells...");
+    sObjectMgr.LoadPlayerLevelUpSpells();
     sLog.outString(">>> Player Create Info & Level Stats loaded");
     sLog.outString();
 

@@ -273,6 +273,17 @@ struct PlayerLevelUpItem
 
 typedef std::vector<PlayerLevelUpItem> PlayerLevelUpItemList;
 
+// player_levelup_spell: a spell learnt at the level, whatever the trainer data says
+struct PlayerLevelUpSpell
+{
+    uint32 raceMask;                                        // 0 = every race
+    uint32 classMask;                                       // 0 = every class
+    uint32 level;
+    uint32 spell;
+};
+
+typedef std::vector<PlayerLevelUpSpell> PlayerLevelUpSpellList;
+
 struct PvPInfo
 {
     PvPInfo() : inPvPCombat(false), inPvPEnforcedArea(false), inPvPCapturePoint(false), isPvPFlagCarrier(false), timerPvPRemaining(0), timerPvPContestedRemaining(0) {}
