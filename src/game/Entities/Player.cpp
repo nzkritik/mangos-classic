@@ -19557,10 +19557,13 @@ void Player::GrantLevelUpRewards()
     if (!sWorld.getConfig(CONFIG_BOOL_GRANT_ITEMS_ON_LEVELUP))
         return;
 
-    // each item once: a character who still has one (bank included) gets no other
+    // each item once: a character who still has one (bank included) gets no other,
+    // and one past max_level gets none, so an outgrown item stays gone once sold
     for (PlayerLevelUpItem const& entry : sObjectMgr.GetPlayerLevelUpItems())
     {
         if (entry.level > GetLevel())
+            continue;
+        if (entry.maxLevel && entry.maxLevel < GetLevel())
             continue;
         if (entry.raceMask && !(entry.raceMask & getRaceMask()))
             continue;

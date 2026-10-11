@@ -261,12 +261,14 @@ struct PlayerInfo
 };
 
 // player_levelup_item: an item a class needs for its abilities (shaman totems,
-// thieves' tools), handed out once the character reaches the level
+// thieves' tools, racial mounts), handed out once the character reaches the level
+// and no longer once it is past max_level
 struct PlayerLevelUpItem
 {
     uint32 raceMask;                                        // 0 = every race
     uint32 classMask;                                       // 0 = every class
     uint32 level;
+    uint32 maxLevel;                                        // 0 = no limit
     uint32 item;
     uint32 amount;
 };

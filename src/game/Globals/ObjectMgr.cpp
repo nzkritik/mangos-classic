@@ -3947,8 +3947,8 @@ void ObjectMgr::LoadPlayerLevelUpItems()
 {
     m_playerLevelUpItems.clear();
 
-    //                                                       0          1           2      3     4
-    auto queryResult = WorldDatabase.Query("SELECT race_mask, class_mask, level, item, amount FROM player_levelup_item");
+    //                                                       0          1           2      3          4     5
+    auto queryResult = WorldDatabase.Query("SELECT race_mask, class_mask, level, max_level, item, amount FROM player_levelup_item");
 
     uint32 count = 0;
 
@@ -3972,12 +3972,19 @@ void ObjectMgr::LoadPlayerLevelUpItems()
         entry.raceMask  = fields[0].GetUInt32();
         entry.classMask = fields[1].GetUInt32();
         entry.level     = fields[2].GetUInt32();
-        entry.item      = fields[3].GetUInt32();
-        entry.amount    = fields[4].GetUInt32();
+        entry.maxLevel  = fields[3].GetUInt32();
+        entry.item      = fields[4].GetUInt32();
+        entry.amount    = fields[5].GetUInt32();
 
         if (!GetItemPrototype(entry.item))
         {
             sLog.outErrorDb("Table `player_levelup_item` has nonexistent item %u, skipped", entry.item);
+            continue;
+        }
+
+        if (entry.maxLevel && entry.maxLevel < entry.level)
+        {
+            sLog.outErrorDb("Table `player_levelup_item` has item %u with max_level %u below level %u, skipped", entry.item, entry.maxLevel, entry.level);
             continue;
         }
 
