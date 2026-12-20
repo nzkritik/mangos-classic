@@ -1,3 +1,41 @@
+# Local Classic WoW fork of CMaNGOS Classic
+
+This is the CMaNGOS Classic core with the commits of the
+[Local Classic WoW](https://github.com/nzkritik/local-classic-wow-server)
+realm on branch `custom`: level-up rewards, class balance and the
+other realm features listed in the realm's guide. Build it from the realm
+repository, which pins this branch as a submodule together with matching
+PlayerBots and world-database commits; the upstream text follows below.
+
+- **Licence:** GPL-2.0-or-later, as upstream (`LICENSE`). This fork's changes
+  are under the same licence.
+- **Not affiliated** with the CMaNGOS project; report problems with this
+  fork to the realm repository, not upstream.
+- Provided as is, with no warranty. No Blizzard data is included.
+
+### Designed to work together
+
+These repositories are built and tested as one set:
+
+| Repository | Role |
+| --- | --- |
+| [local-classic-wow-server](https://github.com/nzkritik/local-classic-wow-server) | The realm: SQL, config, tools, packaging; pins the next three as submodules |
+| [mangos-classic](https://github.com/nzkritik/mangos-classic) (branch `custom`) | CMaNGOS Classic core with this realm's commits |
+| [playerbots](https://github.com/nzkritik/playerbots) (branch `custom`) | CMaNGOS PlayerBots with this realm's commits |
+| [cmangos/classic-db](https://github.com/cmangos/classic-db) | Stock world database, at the pinned commit |
+| [wowadmin](https://github.com/nzkritik/wowadmin) | Server control panel; account export/import |
+| [wowsite](https://github.com/nzkritik/wowsite) | Realm website: sign-up and account page |
+| [wowlauncher](https://github.com/nzkritik/wowlauncher) | Client launcher |
+
+The tested combination is the realm repository at a release tag, with the
+core, PlayerBots and world-database commits that tag pins, and the latest
+commit of wowadmin, wowsite and wowlauncher. Other combinations (upstream
+CMaNGOS or PlayerBots, another branch, a different world-database revision,
+older tools) may not compile, may fail the database updates, or may behave
+differently. Mix them at your own risk.
+
+---
+
 # C(ontinued)-MaNGOS -- README
 [![Windows](../../actions/workflows/windows.yml/badge.svg)](../../actions/workflows/windows.yml) [![Ubuntu](../../actions/workflows/ubuntu.yml/badge.svg)](../../actions/workflows/ubuntu.yml) [![MacOS](../../actions/workflows/macos.yml/badge.svg)](../../actions/workflows/macos.yml)
 
